@@ -106,7 +106,7 @@
 
 `];`
 
-## bootstrap/app.php 里以下内同的注释去掉，同时添加auth中间件：
+## 5. bootstrap/app.php 里以下内同的注释去掉，同时添加auth中间件：
 
 
 ` $app->withFacades();`
@@ -119,3 +119,8 @@
  `]);`
 ![](https://github.com/a505265375/lumen-jwt/blob/master/3.png?raw=true)
 
+## 6. 添加一个JWT的key在.env文件 
+`php artisan jwt:secret`
+
+
+``
