@@ -122,5 +122,12 @@
 ## 6. 添加一个JWT的key在.env文件 
 `php artisan jwt:secret`
 
+以上就配置好了，然后创建模型、控制器、路由来测试
 
+
+***
+
+基本用法, jwt 会 encode 对应模型的 id，生成token，客户端拿到 token，放在 Authorization header 中
+Authorization: Bearer token
+验证的逻辑就是 decode token 拿到id，然后找到对应的用户。当然了，你可能需要 encode 额外的字段，那么可以使用 CustomClaims。
 ``
