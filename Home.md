@@ -12,7 +12,7 @@
 
 ![](https://github.com/a505265375/lumen-jwt/blob/master/2.png?raw=true)
 
-## 4. 把下面的代码替换vendor/laravel/lumen-framework/config/auth.php中的内容
+## 4. 把下面的代码替换vendor/laravel/lumen-framework/config/auth.php中的内容 (实质上是指明哪些模型要用JWT)
 
 `<?php`
 
@@ -105,3 +105,17 @@
     `],`
 
 `];`
+
+## bootstrap/app.php 里以下内同的注释去掉，同时添加auth中间件：
+
+
+` $app->withFacades();`
+
+ `$app->withEloquent();`
+
+增加如下中间件
+` $app->routeMiddleware([`
+     `'auth' => App\Http\Middleware\Authenticate::class,`
+ `]);`
+![](https://github.com/a505265375/lumen-jwt/blob/master/3.png?raw=true)
+
