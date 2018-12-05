@@ -129,5 +129,5 @@
 
 基本用法, jwt 会 encode 对应模型的 id，生成token，客户端拿到 token，放在 Authorization header 中
 Authorization: Bearer token
-验证的逻辑就是 decode token 拿到id，然后找到对应的用户。当然了，你可能需要 encode 额外的字段，那么可以使用 CustomClaims。
+验证的逻辑就是 decode token 拿到id，然后找到对应的用户
 ``
