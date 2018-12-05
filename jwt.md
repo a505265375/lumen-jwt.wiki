@@ -111,9 +111,32 @@ return [
 ## 5. bootstrap/app.php 里以下内同的注释去掉，同时添加auth中间件：
 
 
-` $app->withFacades();`
+```
+// 取消注释
+$app->withFacades();
+$app->withEloquent();
 
- `$app->withEloquent();`
+$app->singleton(
+    Illuminate\Contracts\Debug\ExceptionHandler::class,
+    App\Exceptions\Handler::class
+);
+
+$app->singleton(
+    Illuminate\Contracts\Console\Kernel::class,
+    App\Console\Kernel::class
+);
+
+// 取消注释
+$app->routeMiddleware([
+    'auth' => App\Http\Middleware\Authenticate::class,
+]);
+
+// 取消注释
+$app->register(App\Providers\AppServiceProvider::class);
+$app->register(App\Providers\AuthServiceProvider::class);
+$app->register(App\Providers\EventServiceProvider::class);
+
+```
 
 增加如下中间件
 ` $app->routeMiddleware([`
