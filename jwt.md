@@ -137,14 +137,10 @@ $app->register(App\Providers\AuthServiceProvider::class);
 $app->register(App\Providers\EventServiceProvider::class);
 
 ```
-
-增加如下中间件
-` $app->routeMiddleware([`
-     `'auth' => App\Http\Middleware\Authenticate::class,`
- `]);`
 ![](https://github.com/a505265375/lumen-jwt/blob/master/3.png?raw=true)
 
-## 6. 添加一个JWT的key在.env文件 
+## 6. 添加一个JWT的key在.env文件 , 这个加密用的，相当于 加密盐
+
 `php artisan jwt:secret`
 
 以上就配置好了，然后创建模型、控制器、路由来测试
@@ -201,8 +197,10 @@ class User extends Model implements JWTSubject, AuthenticatableContract, Authori
 
 namespace App\Http\Controllers;
 
+use App\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\JWTAuth;
 use Illuminate\Http\Request;
 
@@ -218,16 +216,26 @@ class ExampleController extends Controller
         $this->jwt = $jwt;
     }
 
-    public function postLogin(Request $request)
+    public function login(Request $request)
     {
+//        DB::table('users')->insert([
+//            'email' => 'user@163.com',
+//            'password' => Hash::make($request->input('password')),
+//            'name' => 'cjx',
+//        ]);
         $this->validate($request, [
             'email' => 'required|email|max:255',
             'password' => 'required',
         ]);
         try {
-            if (!$token = $this->jwt->attempt($request->only('email', 'password'))) {
-                return response()->json(['user_not_found'], 404);
+            $user = User::where('email', $request->input('email'))
+                ->first();
+            if (Hash::check($request->input('password'),$user->password)){
+                $token = Auth::login($user);
             }
+//            if (!$token = $this->jwt->attempt($request->only('email', 'password'))) {
+//                return response()->json(['user_not_found'], 404);
+//            }
 
         } catch (\Tymon\JWTAuth\Exceptions\TokenExpiredException $e) {
 
@@ -249,10 +257,11 @@ class ExampleController extends Controller
 
     public function test()
     {
+        dd($token = Auth::refresh(true, true));
         $token = $this->jwt->getToken();
         $this->jwt->user();
         $data = $this->jwt->setToken($token)->toUser();
-        dd($data->id);
+        return response()->json(['user'=>$data]);
         // echo "inside controller";
     }
 }
@@ -296,4 +305,6 @@ $router->post('login', 'ExampleController@postLogin');
 基本用法, jwt 会 encode 对应模型的 id，生成token，客户端拿到 token，放在 Authorization header 中
 Authorization: Bearer token
 验证的逻辑就是 decode token 拿到id，然后找到对应的用户
+
+$token = Auth::refresh(true, true) 是刷新token的 
 ``
